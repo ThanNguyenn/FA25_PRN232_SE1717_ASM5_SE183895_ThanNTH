@@ -1,0 +1,6 @@
+@EVServiceCenter.OcelotAPIGateway.ThanNTH_HostAddress = http://localhost:5267
+
+GET {{EVServiceCenter.OcelotAPIGateway.ThanNTH_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

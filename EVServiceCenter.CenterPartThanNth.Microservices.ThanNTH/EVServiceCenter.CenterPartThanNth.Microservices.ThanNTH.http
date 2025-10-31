@@ -1,0 +1,6 @@
+@EVServiceCenter.CenterPartThanNth.Microservices.ThanNTH_HostAddress = http://localhost:5143
+
+GET {{EVServiceCenter.CenterPartThanNth.Microservices.ThanNTH_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

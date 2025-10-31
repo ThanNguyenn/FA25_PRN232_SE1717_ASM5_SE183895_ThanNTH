@@ -1,0 +1,196 @@
+﻿/*
+ * === Cyberpunk Style CSS ===
+ * Dark, dystopian, high-contrast, glowing neon aesthetic.
+ */
+
+/* === Animated Background & Typography Base === */
+body {
+    margin: 0;
+    min-height: 100vh;
+    /* Deep, transitioning gradient for an "urban night" feel */
+    background: linear-gradient(-45deg, #0a0f2c, #102f3b, #181818, #420033);
+    background-size: 400% 400%;
+    animation: gradientMove 18s ease infinite;
+    color: #e4e4e4; /* Light, slightly faded text */
+    font-family: 'Share Tech Mono', monospace; /* Classic cyberpunk font style */
+}
+
+@keyframes gradientMove {
+    0% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+/* === Heading: Neon Glitch Effect === */
+h3 {
+    text-align: center;
+    color: #00ffc8; /* Primary neon glow color */
+    font-size: 2rem;
+    letter-spacing: 3px;
+    margin-top: 2rem;
+    /* Text shadow to simulate the neon tube glow */
+    text-shadow: 0 0 10px rgba(0, 255, 180, 0.8), 0 0 20px rgba(0, 255, 180, 0.4);
+    animation: flicker 3s infinite alternate ease-in-out;
+    font-weight: 400; /* Lighter weight for a digital look */
+}
+
+@keyframes flicker {
+    0%, 18%, 22%, 25%, 53%, 57%, 100% {
+        opacity: 1;
+        text-shadow: 0 0 10px rgba(0, 255, 180, 0.8), 0 0 20px rgba(0, 255, 180, 0.4);
+    }
+    20%, 24%, 55% {
+        opacity: 0.8;
+        text-shadow: 0 0 5px rgba(255, 80, 255, 0.8), 0 0 10px rgba(255, 80, 255, 0.4); /* Pink glitch color */
+    }
+}
+
+/* === Container: Opaque Panel with Border Glow === */
+.form-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.form-container {
+    background: rgba(10, 10, 20, 0.95); /* Nearly black, opaque panel */
+    border-radius: 4px; /* Sharper corners */
+    /* Stronger shadow/glow effect on the border */
+    box-shadow: 0 0 30px rgba(0, 255, 200, 0.3), inset 0 0 10px rgba(0, 255, 200, 0.1);
+    /* Neon border */
+    border: 1px solid rgba(0, 255, 200, 0.5);
+    padding: 2.5rem;
+    width: 90%;
+    max-width: 600px;
+    /* Subtle float animation for a 'server rack hum' feel */
+    animation: floaty 10s ease-in-out infinite;
+    backdrop-filter: blur(5px);
+}
+
+@keyframes floaty {
+    0%, 100% {
+        transform: translateY(0) rotateX(0deg);
+    }
+    50% {
+        transform: translateY(-5px) rotateX(1deg);
+    }
+}
+
+/* === Labels & Inputs: High-Contrast and Glowing === */
+label.form-label {
+    font-weight: 500;
+    color: #a8f3ff; /* Bright, cyan-blue for contrast */
+    text-shadow: 0 0 4px rgba(168, 243, 255, 0.5);
+}
+
+.form-control,
+.form-select,
+textarea.form-control {
+    background: rgba(20, 20, 40, 0.9); /* Very dark input field */
+    border: 1px solid #005f6e; /* Dark teal border */
+    border-radius: 2px;
+    color: #00ffc8; /* Neon text color */
+    transition: all 0.2s;
+}
+
+.form-control:focus,
+.form-select:focus,
+textarea.form-control:focus {
+    border-color: #00ffc8; /* Neon focus border */
+    /* Intense focus glow */
+    box-shadow: 0 0 15px rgba(0, 255, 200, 0.6), inset 0 0 8px rgba(0, 255, 200, 0.3);
+}
+
+/* Dropdown arrow color adjustment */
+.form-select {
+    /* Use the same technique as Google, but with a cyberpunk color */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2300ffc8'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 16px 16px;
+    padding-right: 2.5rem;
+}
+
+/* Placeholder color for an integrated look */
+.form-control::placeholder {
+    color: #008f7e;
+    opacity: 0.7;
+}
+
+textarea {
+    resize: vertical;
+}
+
+/* === Checkbox === */
+.form-check-input {
+    accent-color: #ff0077; /* Secondary neon color (Magenta/Pink) */
+    border-color: #00ffc8;
+}
+
+.form-check-label {
+    color: #e4e4e4;
+}
+
+/* === Buttons: Glowing Call to Action === */
+.button-group {
+    display: flex;
+    justify-content: flex-start; /* Group buttons to the left */
+    gap: 1.5rem;
+    margin-top: 2rem;
+}
+
+.btn {
+    padding: 0.8rem 2rem;
+    border-radius: 4px;
+    border: none;
+    font-weight: 700;
+    color: #0a0f2c; /* Dark text on bright button */
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.3s, background 0.3s;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* Primary Button: Intense Neon Green/Cyan */
+.btn-primary {
+    background: linear-gradient(90deg, #00ffc8, #007cff);
+    box-shadow: 0 0 15px rgba(0, 255, 200, 0.6);
+}
+
+.btn-primary:hover {
+    transform: scale(1.05); /* Slight "boost" effect */
+    box-shadow: 0 0 30px rgba(0, 255, 200, 0.9);
+    background: linear-gradient(90deg, #00e0a0, #0090ff);
+}
+
+/* Secondary Button: Subdued Glitch Magenta */
+.btn-secondary {
+    background: #ff0077; /* Solid magenta */
+    color: #fff;
+    box-shadow: 0 0 8px rgba(255, 0, 119, 0.4);
+}
+
+.btn-secondary:hover {
+    transform: scale(1.05);
+    background: #e0006a; /* Darker magenta on hover */
+    box-shadow: 0 0 15px rgba(255, 0, 119, 0.7);
+}
+
+/* === Validation: Warning Glitch Red === */
+.validation-summary {
+    background: rgba(255, 0, 119, 0.1); /* Light magenta background */
+    border-left: 4px solid #ff0077; /* Solid magenta bar */
+    padding: 0.8rem;
+    border-radius: 4px;
+    color: #ff9f9f;
+    margin-bottom: 1.5rem;
+    font-size: 0.95rem;
+    text-shadow: 0 0 2px rgba(255, 159, 159, 0.5);
+}

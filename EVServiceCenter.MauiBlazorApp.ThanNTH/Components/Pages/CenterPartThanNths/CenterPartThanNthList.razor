@@ -1,0 +1,160 @@
+﻿@page "/CenterPartThanNths/CenterPartThanNthList"
+@using EVServiceCenter.MauiBlazorApp.ThanNTH.Models
+@inject NavigationManager NavigationManager
+@inject IJSRuntime JSRuntime
+
+<div class="list-container">
+    <h3>DATA LOG :: CENTER PART INVENTORY</h3>
+
+    @if (CenterPartThanNths == null || isLoading)
+    {
+        <div class="loading-message">
+            <span class="glitch-text">ACCESSING NETWORK...</span>
+            <span class="loading-bar"></span>
+        </div>
+    }
+    else
+    {
+        <div class="action-bar mb-3">
+            <a class="btn btn-primary" href="/CenterPartThanNths/CenterPartThanNthForm">
+                + CREATE NEW LOG
+            </a>
+        </div>
+
+        @if (CenterPartThanNths.Count > 0)
+        {
+            <div class="data-table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Part ID</th>
+                            <th>Center ID</th>
+                            <th>Available QTY</th>
+                            <th>Min QTY</th>
+                            <th>Status</th>
+                            <th>Description</th>
+                            <th class="text-center">ACTIONS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in CenterPartThanNths)
+                        {
+                            <tr>
+                                <td>@item.CenterPartThanNthid</td>
+                                <td>@item.PartId</td>
+                                <td>@item.CenterId</td>
+                                <td class="@(item.AvailableQuantity < item.MinimumQuantity ? "status-low" : "")">
+                                    @item.AvailableQuantity
+                                </td>
+                                <td>@item.MinimumQuantity</td>
+                                <td>@item.PartStatus</td>
+                                <td class="description-cell">@item.Description</td>
+                                <td class="action-cell">
+                                    <button class="btn btn-detail" @onclick="() => NavigateToDetail(item.CenterPartThanNthid)">DETAIL</button>
+                                    <button class="btn btn-edit" @onclick="() => NavigateToEdit(item.CenterPartThanNthid)">EDIT</button>
+                                    <button class="btn btn-delete" @onclick="() => ConfirmDelete(item.CenterPartThanNthid)">DELETE</button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="no-data">
+                <span class="glitch-text">NO DATA FOUND</span>
+            </div>
+        }
+    }
+</div>
+
+@code {
+    private List<CenterPartThanNth> CenterPartThanNths = new();
+    private bool isLoading = false;
+    private bool isDeleting = false;
+
+    private string baseAddress => "https://10.0.2.2:7049/gateway/CenterPartThanNths";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+    }
+
+    private HttpClient CreateHttpClient()
+    {
+        var handler = new HttpClientHandler
+        {
+            ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+        };
+        return new HttpClient(handler);
+    }
+
+    private async Task LoadData()
+    {
+        try
+        {
+            isLoading = true;
+            using var httpClient = CreateHttpClient();
+
+            var response = await httpClient.GetAsync(baseAddress);
+            if (response.IsSuccessStatusCode)
+            {
+                var json = await response.Content.ReadAsStringAsync();
+                CenterPartThanNths = System.Text.Json.JsonSerializer.Deserialize<List<CenterPartThanNth>>(json,
+                    new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<CenterPartThanNth>();
+            }
+            else
+            {
+                Console.WriteLine($"Failed to load CenterPartThanNths: {response.StatusCode}");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading data: {ex.Message}");
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void NavigateToEdit(int id)
+        => NavigationManager.NavigateTo($"/CenterPartThanNths/CenterPartThanNthForm/{id}");
+
+    private void NavigateToDetail(int id)
+        => NavigationManager.NavigateTo($"/CenterPartThanNths/CenterPartThanNthDetail/{id}");
+
+    private async Task ConfirmDelete(int id)
+    {
+        if (isDeleting) return;
+
+        bool confirmed = await JSRuntime.InvokeAsync<bool>("confirm", $"Are you sure you want to delete record #{id}?");
+        if (!confirmed) return;
+
+        isDeleting = true;
+        try
+        {
+            using var httpClient = CreateHttpClient();
+            var response = await httpClient.DeleteAsync($"{baseAddress}/{id}");
+            if (response.IsSuccessStatusCode)
+            {
+                CenterPartThanNths.RemoveAll(x => x.CenterPartThanNthid == id);
+            }
+            else
+            {
+                Console.WriteLine($"Delete failed for record #{id}");
+            }
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine($"Delete failed: {e.Message}");
+        }
+        finally
+        {
+            isDeleting = false;
+            StateHasChanged();
+        }
+    }
+}

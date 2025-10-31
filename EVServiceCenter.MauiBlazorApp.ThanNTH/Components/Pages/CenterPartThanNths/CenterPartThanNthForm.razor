@@ -1,0 +1,193 @@
+﻿@page "/CenterPartThanNths/CenterPartThanNthForm"
+@page "/CenterPartThanNths/CenterPartThanNthForm/{id:int?}"
+@using EVServiceCenter.MauiBlazorApp.ThanNTH.Models
+@using System.Net.Http
+@using System.Text
+@inject NavigationManager NavigationManager
+@inject IJSRuntime JSRuntime
+
+<div class="form-wrapper">
+    <div class="form-container">
+        <h3>@(id.HasValue ? "Edit Center Part Configuration" : "Create Center Part Configuration")</h3>
+
+        <EditForm Model="@CenterPart" OnValidSubmit="HandleValidSubmit">
+            <DataAnnotationsValidator />
+            <ValidationSummary class="validation-summary" />
+
+            <div class="mb-3">
+                <label class="form-label">Part</label>
+                <InputSelect @bind-Value="CenterPart.PartId" class="form-select">
+                    <option value="">-- Select Part --</option>
+                    @if (Parts != null)
+                    {
+                        @foreach (var part in Parts)
+                        {
+                            <option value="@part.PartThanNthid">@part.PartName</option>
+                        }
+                    }
+                </InputSelect>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Center</label>
+                <InputSelect @bind-Value="CenterPart.CenterId" class="form-select">
+                    <option value="">-- Select Center --</option>
+                    @if (Centers != null)
+                    {
+                        @foreach (var center in Centers)
+                        {
+                            <option value="@center.ServiceCenterHieuptId">@center.ServiceCenterName</option>
+                        }
+                    }
+                </InputSelect>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Available Quantity</label>
+                <InputNumber @bind-Value="CenterPart.AvailableQuantity" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Minimum Quantity</label>
+                <InputNumber @bind-Value="CenterPart.MinimumQuantity" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Description</label>
+                <InputTextArea @bind-Value="CenterPart.Description" class="form-control" rows="3" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Part Status</label>
+                <InputText @bind-Value="CenterPart.PartStatus" class="form-control" />
+            </div>
+
+            <div class="mb-3 form-check">
+                <InputCheckbox @bind-Value="isDeleted" class="form-check-input" />
+                <label class="form-check-label">Mark as inactive (archived)</label>
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="btn btn-primary">Save</button>
+                <button type="button" class="btn btn-secondary" @onclick="Cancel">Cancel</button>
+            </div>
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    [Parameter] public int? id { get; set; }
+
+    private CenterPartThanNth CenterPart = new();
+    private List<PartThanNth>? Parts;
+    private List<ServiceCenterHieupt>? Centers;
+
+    private bool isDeleted
+    {
+        get => CenterPart.IsDeleted ?? false;
+        set => CenterPart.IsDeleted = value;
+    }
+
+    private string baseGateway => "https://10.0.2.2:7049/gateway";
+
+    private HttpClient CreateHttpClient()
+    {
+        var handler = new HttpClientHandler
+        {
+            ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+        };
+        return new HttpClient(handler);
+    }
+
+    // Use OnParametersSetAsync to catch parameter changes (like id from list navigation)
+    protected override async Task OnParametersSetAsync()
+    {
+        using var httpClient = CreateHttpClient();
+
+        // Load parts first
+        Parts = await LoadData<List<PartThanNth>>($"{baseGateway}/PartThanNths", httpClient);
+
+        // Hardcode centers
+        Centers = new List<ServiceCenterHieupt>
+        {
+            new() { ServiceCenterHieuptId = 1, ServiceCenterName = "Service Center 1" },
+            new() { ServiceCenterHieuptId = 2, ServiceCenterName = "Service Center 2" },
+            new() { ServiceCenterHieuptId = 3, ServiceCenterName = "Service Center 3" }
+        };
+
+        if (id.HasValue)
+        {
+            var existing = await LoadData<CenterPartThanNth>($"{baseGateway}/CenterPartThanNths/{id.Value}", httpClient);
+            if (existing != null)
+            {
+                CenterPart = existing;
+            }
+        }
+        else
+        {
+            // Default values for create
+            CenterPart = new CenterPartThanNth
+            {
+                AvailableQuantity = 10,
+                MinimumQuantity = 1,
+                PartStatus = "Active",
+                PartId = Parts?.FirstOrDefault()?.PartThanNthid,
+                CenterId = Centers?.FirstOrDefault()?.ServiceCenterHieuptId ?? 0
+            };
+        }
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        using var httpClient = CreateHttpClient();
+
+        try
+        {
+            string url = $"{baseGateway}/CenterPartThanNths";
+            var content = new StringContent(
+                System.Text.Json.JsonSerializer.Serialize(CenterPart),
+                Encoding.UTF8,
+                "application/json"
+            );
+
+            HttpResponseMessage response = CenterPart.CenterPartThanNthid > 0
+                ? await httpClient.PutAsync($"{url}/{CenterPart.CenterPartThanNthid}", content)
+                : await httpClient.PostAsync(url, content);
+
+            if (response.IsSuccessStatusCode)
+            {
+                NavigationManager.NavigateTo("/CenterPartThanNths/CenterPartThanNthList");
+            }
+            else
+            {
+                Console.WriteLine($"Save failed: {response.StatusCode}");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error saving data: {ex.Message}");
+        }
+    }
+
+    private void Cancel() =>
+        NavigationManager.NavigateTo("/CenterPartThanNths/CenterPartThanNthList");
+
+    private async Task<T?> LoadData<T>(string url, HttpClient client)
+    {
+        try
+        {
+            var response = await client.GetAsync(url);
+            if (response.IsSuccessStatusCode)
+            {
+                var json = await response.Content.ReadAsStringAsync();
+                return System.Text.Json.JsonSerializer.Deserialize<T>(json,
+                    new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading {url}: {ex.Message}");
+        }
+        return default;
+    }
+}

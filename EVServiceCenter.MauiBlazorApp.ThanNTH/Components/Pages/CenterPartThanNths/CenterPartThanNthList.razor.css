@@ -1,0 +1,257 @@
+﻿/* === CYBERPUNK LIST STYLES === */
+
+/* Global Body/Background */
+body {
+    background: linear-gradient(-45deg, #0a0f2c, #102f3b, #181818, #420033);
+    background-size: 400% 400%;
+    animation: gradientMove 18s ease infinite;
+    color: #00ffc8; /* Primary neon text color */
+    font-family: 'Share Tech Mono', monospace;
+    min-height: 100vh;
+}
+
+@keyframes gradientMove {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+/* === Main Container === */
+.list-container {
+    max-width: 95%;
+    margin: 40px auto;
+    background: rgba(10, 10, 20, 0.9);
+    border: 1px solid rgba(0, 255, 200, 0.3);
+    box-shadow: 0 0 20px rgba(0, 255, 200, 0.2);
+    padding: 2rem;
+    border-radius: 4px;
+}
+
+/* === Heading === */
+h3 {
+    color: #ff0077;
+    text-align: left;
+    margin-bottom: 1.5rem;
+    text-shadow: 0 0 8px rgba(255, 0, 119, 0.7);
+    font-size: 1.8rem;
+    letter-spacing: 2px;
+}
+
+/* === Loading State === */
+.loading-message {
+    text-align: center;
+    padding: 3rem;
+}
+
+.glitch-text {
+    font-size: 2rem;
+    color: #00ffc8;
+    text-shadow: 2px 0 #ff0077, -2px 0 #007cff;
+    animation: glitch 1.5s infinite alternate;
+    display: block;
+    margin-bottom: 1rem;
+}
+
+.loading-bar {
+    display: block;
+    width: 200px;
+    height: 4px;
+    margin: 10px auto;
+    background: #181818;
+    border: 1px solid #00ffc8;
+    overflow: hidden;
+}
+
+    .loading-bar::after {
+        content: '';
+        display: block;
+        height: 100%;
+        width: 50%;
+        background: linear-gradient(90deg, transparent, #00ffc8, transparent);
+        animation: load 1.2s infinite;
+    }
+
+@keyframes load {
+    0% {
+        transform: translateX(-100%);
+    }
+
+    100% {
+        transform: translateX(200%);
+    }
+}
+
+@keyframes glitch {
+    0% {
+        transform: translate(0);
+    }
+
+    20% {
+        transform: translate(-2px, 2px);
+    }
+
+    40% {
+        transform: translate(-2px, -2px);
+    }
+
+    60% {
+        transform: translate(2px, 2px);
+    }
+
+    80% {
+        transform: translate(2px, -2px);
+    }
+
+    100% {
+        transform: translate(0);
+    }
+}
+
+/* === Table Styles === */
+.data-table-wrapper {
+    overflow-x: auto;
+    border: 1px solid #005f6e;
+    box-shadow: 0 0 10px rgba(0, 255, 200, 0.1);
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #0a0f2c;
+}
+
+    /* Table Header (Display Panel Look) */
+    .data-table thead th {
+        padding: 12px 15px;
+        text-align: left;
+        background-color: #005f6e;
+        color: #00ffc8;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        letter-spacing: 1.5px;
+        border-top: 2px solid #00ffc8;
+        border-bottom: 2px solid #00ffc8;
+        text-shadow: 0 0 4px rgba(0, 255, 200, 0.5);
+    }
+
+    /* Data Cells (apply description style globally) */
+    .data-table tbody td {
+        padding: 12px 15px;
+        text-align: left;
+        border-bottom: 1px solid #1f3d4e;
+        font-style: italic;
+        color: #a8f3ff; /* Lighter cyan tone */
+        text-shadow: 0 0 3px rgba(168, 243, 255, 0.4);
+    }
+
+    /* Hover highlight */
+    .data-table tbody tr:hover {
+        background-color: rgba(0, 255, 200, 0.08);
+    }
+
+/* Highlight for Low Quantity */
+.status-low {
+    color: #ff0077;
+    font-weight: bold;
+    text-shadow: 0 0 5px rgba(255, 0, 119, 0.8);
+}
+
+/* Description Cell (keep truncation) */
+.description-cell {
+    max-width: 250px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* === Buttons === */
+.action-bar {
+    margin-bottom: 1.5rem;
+}
+
+.btn {
+    padding: 0.6rem 1.2rem;
+    border-radius: 2px;
+    border: none;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 0.8rem;
+}
+
+/* Create New Log Button */
+.btn-primary {
+    background: #00ffc8;
+    color: #0a0f2c;
+    box-shadow: 0 0 10px rgba(0, 255, 200, 0.6);
+}
+
+    .btn-primary:hover {
+        background: #00e0a0;
+        box-shadow: 0 0 20px rgba(0, 255, 200, 0.9);
+        transform: translateY(-1px);
+    }
+
+/* Action Buttons (Edit/Delete) */
+.action-cell {
+    white-space: nowrap;
+    text-align: center;
+}
+
+.btn-detail {
+    background: #00ffc8;
+    color: #0a0f2c;
+    box-shadow: 0 0 5px rgba(0, 255, 200, 0.7);
+    margin-right: 0.5rem;
+}
+
+    .btn-detail:hover {
+        background: #00e0a0;
+        box-shadow: 0 0 15px rgba(0, 255, 200, 1.0);
+    }
+
+.btn-edit {
+    background: #007cff;
+    color: #fff;
+    box-shadow: 0 0 5px rgba(0, 124, 255, 0.6);
+    margin-right: 0.5rem;
+}
+
+    .btn-edit:hover {
+        background: #0060d0;
+        box-shadow: 0 0 15px rgba(0, 124, 255, 0.9);
+    }
+
+.btn-delete {
+    background: #ff0077;
+    color: #fff;
+    box-shadow: 0 0 5px rgba(255, 0, 119, 0.6);
+}
+
+    .btn-delete:hover {
+        background: #e0006a;
+        box-shadow: 0 0 15px rgba(255, 0, 119, 0.9);
+    }
+
+/* Add this new rule to your CSS block */
+.search-container .search-input,
+.search-container select {
+    /* Set a fixed height */
+    height: 40px;
+    /* Set line-height equal to height to vertically center the text/options */
+    line-height: 40px;
+    /* Best practice: includes padding/border in the height calculation */
+    box-sizing: border-box;
+    /* Ensure all elements align properly on the same line */
+    vertical-align: middle;
+}

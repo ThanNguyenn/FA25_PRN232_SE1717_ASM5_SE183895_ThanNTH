@@ -1,0 +1,123 @@
+﻿@page "/CenterPartThanNths/CenterPartThanNthDetail/{Id:int}"
+@using EVServiceCenter.MauiBlazorApp.ThanNTH.Models
+@inject NavigationManager NavigationManager
+@inject IJSRuntime JSRuntime
+
+<div class="detail-wrapper">
+    <div class="detail-container detail-section">
+        @if (isLoading)
+        {
+            <div class="loading-message">
+                <span class="glitch-text">LOADING...</span>
+                <span class="loading-bar"></span>
+            </div>
+        }
+        else if (hasError)
+        {
+            <p class="error-message">Failed to load data.</p>
+        }
+        else if (model is not null)
+        {
+            <h3>Center Part Than Nth Detail</h3>
+
+            <h4>Part Information</h4>
+            <p><strong>Part Name:</strong> @model.Part?.PartName</p>
+            <p><strong>Company:</strong> @model.Part?.CompanyName</p>
+            <p><strong>Price:</strong> @model.Part?.Price</p>
+            <p><strong>Description:</strong> @model.Part?.Description</p>
+
+            <h4 class="mt-3">Center Information</h4>
+            <p><strong>Center Name:</strong> @model.Center?.ServiceCenterName</p>
+            <p><strong>Address:</strong> @model.Center?.Address</p>
+            <p><strong>Phone:</strong> @model.Center?.PhoneNumber</p>
+            <p><strong>Email:</strong> @model.Center?.Email</p>
+            <p><strong>Open:</strong> @model.Center?.TimeOpen - @model.Center?.TimeClose</p>
+            <p><strong>Rating:</strong> @model.Center?.Rating</p>
+
+            <h4 class="mt-3">Stock Details</h4>
+            <p><strong>Available Quantity:</strong> @model.AvailableQuantity</p>
+            <p><strong>Minimum Quantity:</strong> @model.MinimumQuantity</p>
+            <p><strong>Status:</strong> @model.PartStatus</p>
+            <p><strong>Created:</strong> @model.CreateDate?.ToString("yyyy-MM-dd HH:mm")</p>
+            <p><strong>Updated:</strong> @model.UpdateDate?.ToString("yyyy-MM-dd HH:mm")</p>
+
+            <div class="button-group">
+                <button class="btn btn-secondary" @onclick="Back">Back</button>
+                <button class="btn btn-edit" @onclick="Edit">Edit</button>
+            </div>
+        }
+        else
+        {
+            <p class="error-message">No data found for this ID.</p>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private CenterPartThanNth? model;
+    private bool isLoading = true;
+    private bool hasError = false;
+
+    private string baseGateway => "https://10.0.2.2:7049/gateway";
+
+    private HttpClient CreateHttpClient()
+    {
+        var handler = new HttpClientHandler
+        {
+            ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+        };
+        return new HttpClient(handler);
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var httpClient = CreateHttpClient();
+        try
+        {
+            await Task.Delay(800); // optional loading effect
+            model = await LoadData<CenterPartThanNth>($"{baseGateway}/CenterPartThanNths/{Id}", httpClient);
+
+            if (model?.Center == null)
+            {
+                model.Center = new ServiceCenterHieupt
+                {
+                    ServiceCenterHieuptId = model?.CenterId ?? 1,
+                    ServiceCenterName = $"Service Center {model?.CenterId ?? 1}"
+                };
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error fetching data: {ex.Message}");
+            hasError = true;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void Back() => NavigationManager.NavigateTo("/CenterPartThanNths/CenterPartThanNthList");
+    private void Edit() => NavigationManager.NavigateTo($"/CenterPartThanNths/CenterPartThanNthForm/{Id}");
+
+    private async Task<T?> LoadData<T>(string url, HttpClient client)
+    {
+        try
+        {
+            var response = await client.GetAsync(url);
+            if (response.IsSuccessStatusCode)
+            {
+                var json = await response.Content.ReadAsStringAsync();
+                return System.Text.Json.JsonSerializer.Deserialize<T>(json,
+                    new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading {url}: {ex.Message}");
+        }
+        return default;
+    }
+}
