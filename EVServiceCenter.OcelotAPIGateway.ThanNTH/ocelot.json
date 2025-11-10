@@ -8,7 +8,7 @@
           "Host": "localhost",
           "Port": 7256
         }
-      ],
+      ],  
       "UpstreamPathTemplate": "/gateway/PartThanNths",
       "UpstreamHttpMethod": [ "POST", "PUT", "GET" ]
     },

@@ -64,13 +64,14 @@ public class CenterPartThanNthsController : ControllerBase
             }
         });
 
-        _logger.LogInformation("Seeded initial mock CenterPartThanNth data at startup.");
+        _logger.LogInformation("Seeded initial mock CenterPartThanNth data at startup time: {Time}.", DateTime.UtcNow);
     }
 
     // GET: api/CenterPartThanNths
     [HttpGet]
     public ActionResult<IEnumerable<CenterPartThanNthObject>> GetAll()
     {
+        _logger.LogInformation("Retrieving {Count} CenterPartThanNth records at {Time}.", _centerPartThanNths.Count, DateTime.UtcNow);
         return Ok(_centerPartThanNths);
     }
 
@@ -79,6 +80,7 @@ public class CenterPartThanNthsController : ControllerBase
     public ActionResult<CenterPartThanNthObject> GetById(int id)
     {
         var item = _centerPartThanNths.FirstOrDefault(x => x.CenterPartThanNthid == id);
+        _logger.LogInformation("Retrieving CenterPartThanNth with ID {Id} at {Time}.", id, DateTime.UtcNow);
         if (item == null)
             return NotFound($"CenterPartThanNth with ID {id} not found.");
         return Ok(item);
@@ -134,6 +136,7 @@ public class CenterPartThanNthsController : ControllerBase
         existing.Part = updatedItem.Part;
         existing.Center = updatedItem.Center;
 
+        _logger.LogInformation("CenterPartThanNth with ID {Id} updated at {Time}.", id, DateTime.UtcNow);
         return Ok(existing);
     }
 
@@ -146,6 +149,7 @@ public class CenterPartThanNthsController : ControllerBase
             return NotFound($"CenterPartThanNth with ID {id} not found.");
 
         _centerPartThanNths.Remove(existing);
+        _logger.LogInformation("CenterPartThanNth with ID {Id} deleted at {Time}.", id, DateTime.UtcNow);
         return NoContent();
     }
 }

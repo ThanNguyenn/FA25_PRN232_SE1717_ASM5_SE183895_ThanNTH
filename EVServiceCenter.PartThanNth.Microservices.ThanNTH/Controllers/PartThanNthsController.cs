@@ -65,13 +65,14 @@ public class PartThanNthsController : ControllerBase
             }
         });
 
-        _logger.LogInformation("Seeded {Count} mock parts at startup.", _partThanNths.Count);
+        _logger.LogInformation("Seeded {Count} mock parts at startup time: {Time}", _partThanNths.Count, DateTime.UtcNow);
     }
 
     // GET: api/PartThanNths
     [HttpGet]
     public ActionResult<IEnumerable<PartThanNthObject>> GetAll()
     {
+        _logger.LogInformation("Retrieving all parts. Total count: {Count} at {Time}", _partThanNths.Count, DateTime.UtcNow);
         return Ok(_partThanNths);
     }
 
@@ -80,6 +81,7 @@ public class PartThanNthsController : ControllerBase
     public ActionResult<PartThanNthObject> GetById(int id)
     {
         var part = _partThanNths.FirstOrDefault(p => p.PartThanNthid == id);
+        _logger.LogInformation("Retrieving part with ID {Id} at {Time}", id, DateTime.UtcNow);
         if (part == null)
             return NotFound($"Part with ID {id} not found.");
         return Ok(part);
